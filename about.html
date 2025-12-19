@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPath AI - About Us</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        heading: ['"Outfit"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        accent: '#ec4899',
+                        dark: '#0f172a',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shimmer': 'shimmer 2.5s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        shimmer: {
+                            '100%': { transform: 'translateX(100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .glass:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5);
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-nav {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Team Image Styling */
+        .team-image-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+        
+        .team-image-container::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .group:hover .team-image-container {
+            transform: scale(1.05);
+        }
+        
+        .group:hover .team-image-container::after {
+            border-color: rgba(236, 72, 153, 0.5);
+            box-shadow: 0 0 20px rgba(236, 72, 153, 0.3);
+        }
+
+        .team-social-overlay {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(4px);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .team-image-container:hover .team-social-overlay {
+            transform: translateY(0);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Canvas Background -->
+    <canvas id="neural-canvas" class="fixed inset-0 z-[-1] pointer-events-none"></canvas>
+
+    <!-- Background Gradient Overlay -->
+    <div class="fixed inset-0 z-[-1] bg-gradient-to-b from-transparent via-slate-900/50 to-slate-900/90 pointer-events-none"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer group">
+                    <a href="/" class="flex items-center">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center mr-3 shadow-lg shadow-indigo-500/20 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-graduation-cap text-white text-lg"></i>
+                        </div>
+                        <span class="font-heading font-bold text-2xl tracking-tight text-white group-hover:text-indigo-200 transition-colors">EduPath<span class="text-indigo-400">AI</span></span>
+                    </a>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="/" class="text-sm font-medium text-slate-300 hover:text-white hover:scale-105 transition-all">Home</a>
+                    <a href="/how-it-works" class="text-sm font-medium text-slate-300 hover:text-white hover:scale-105 transition-all">How It Works</a>
+                    <a href="/about" class="text-sm font-medium text-white hover:text-white hover:scale-105 transition-all border-b-2 border-indigo-500 pb-1">About</a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white focus:outline-none p-2">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden absolute top-20 left-0 w-full glass-nav border-t border-white/10 flex-col items-center py-6 space-y-4">
+            <a href="/" class="text-lg font-medium text-slate-300 hover:text-white">Home</a>
+            <a href="/how-it-works" class="text-lg font-medium text-slate-300 hover:text-white">How It Works</a>
+            <a href="/about" class="text-lg font-medium text-white hover:text-white">About</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20 min-h-screen relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20">
+
+            <!-- Header -->
+            <div class="text-center mb-16 reveal active">
+                <div class="inline-flex items-center px-4 py-2 rounded-full glass border border-indigo-500/30 text-indigo-300 text-sm font-medium mb-6 animate-float">
+                    <span class="flex h-2 w-2 rounded-full bg-indigo-400 mr-2 animate-pulse"></span>
+                    About EduPath AI
+                </div>
+                <h1 class="font-heading text-4xl md:text-6xl font-bold text-white mb-4">
+                    Revolutionizing <span class="text-gradient">College Admissions</span>
+                </h1>
+                <p class="text-lg text-slate-400 max-w-2xl mx-auto">
+                    We're on a mission to democratize access to quality education by leveraging artificial intelligence to match students with their perfect colleges.
+                </p>
+            </div>
+
+            <!-- Mission Section -->
+            <div class="glass-card rounded-2xl p-8 md:p-12 mb-20 reveal delay-100 relative overflow-hidden">
+                <!-- Background decorative elements -->
+                <div class="absolute -top-20 -right-20 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl"></div>
+                <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl"></div>
+                
+                <div class="grid md:grid-cols-2 gap-12 items-center relative z-10">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white mb-6 font-heading">Our Mission</h2>
+                        <p class="text-slate-300 leading-relaxed mb-6 text-lg">
+                            EduPath AI was founded with the belief that every student deserves access to the best possible education. Traditional college selection is often overwhelming, biased, and inefficient. 
+                        </p>
+                        <p class="text-slate-400 leading-relaxed mb-8">
+                            We're changing that by providing personalized, data-driven recommendations powered by advanced AI neural networks that analyze thousands of successful admissions patterns.
+                        </p>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-4 rounded-xl bg-slate-800/50 border border-indigo-500/20">
+                                <h3 class="text-2xl font-bold text-white mb-1">98%</h3>
+                                <p class="text-slate-500 text-sm">Match Accuracy</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-800/50 border border-pink-500/20">
+                                <h3 class="text-2xl font-bold text-white mb-1">10k+</h3>
+                                <p class="text-slate-500 text-sm">Students Guided</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center relative">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-indigo-500/20 to-purple-500/20 blur-[60px] rounded-full animate-pulse-slow"></div>
+                        <div class="w-48 h-48 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-2xl shadow-indigo-500/40 relative z-10 animate-float">
+                            <i class="fas fa-lightbulb text-6xl text-white"></i>
+                        </div>
+                        <div class="glass inline-block px-6 py-3 rounded-full text-indigo-200 font-medium relative z-10 animate-float-delayed">
+                            Innovating for the Future
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Section -->
+            <div class="mb-20">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 font-heading">
+                        Meet the <span class="text-gradient">Visionaries</span>
+                    </h2>
+                    <p class="text-slate-400 max-w-xl mx-auto">
+                        The brilliant minds working tirelessly to reshape the future of education technology.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8" id="team-grid">
+                    
+                    <!-- Team Member 1 -->
+                    <div class="group glass-card rounded-2xl p-8 text-center hover:bg-slate-800/50 transition-all duration-300 reveal delay-100 border-t border-indigo-500/20">
+                        <div class="team-image-container w-40 h-40 mx-auto mb-6 shadow-xl shadow-indigo-500/20 relative">
+                            <img src="https://media.licdn.com/dms/image/v2/D4D03AQFchNTxrttDNQ/profile-displayphoto-scale_400_400/B4DZg22tU0GsAk-/0/1753266970090?e=1767830400&v=beta&t=MZ8Nz-xPOP7zsvEuTaomSo03T_X6JXoSAhYsV9Og10c" alt="Rupesh Kumar Sah" class="w-full h-full object-cover">
+                            
+                            <!-- Social Overlay -->
+                            <div class="team-social-overlay absolute inset-0 flex items-center justify-center gap-3">
+                                <a href="https://www.linkedin.com/in/rupesh-kumar-sah-263318327/" target="_blank" class="w-10 h-10 rounded-full bg-white text-indigo-600 hover:bg-indigo-500 hover:text-white flex items-center justify-center transition-colors">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                                <a href="https://github.com/Rup-source226" target="_blank" class="w-10 h-10 rounded-full bg-white text-slate-900 hover:bg-slate-700 hover:text-white flex items-center justify-center transition-colors">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-1 group-hover:text-indigo-400 transition-colors">Rupesh Kumar Sah</h3>
+                        <p class="text-indigo-300 font-medium text-sm mb-4 uppercase tracking-wider">Founder & CEO</p>
+                        <p class="text-slate-400 text-sm leading-relaxed border-t border-white/5 pt-4">
+                            Former Admissions counselor with 2 years of experience. Passionate about equity in education and AI-driven solutions.
+                        </p>
+                    </div>
+
+                    <!-- Team Member 2 -->
+                    <div class="group glass-card rounded-2xl p-8 text-center hover:bg-slate-800/50 transition-all duration-300 reveal delay-200 border-t border-purple-500/20">
+                        <div class="team-image-container w-40 h-40 mx-auto mb-6 shadow-xl shadow-purple-500/20 relative">
+                            <!-- Placeholder avatar if image not available -->
+                            <div class="w-full h-full bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center">
+                                <i class="fas fa-user text-4xl text-slate-500"></i>
+                            </div>
+                            
+                            <!-- Social Overlay -->
+                            <div class="team-social-overlay absolute inset-0 flex items-center justify-center gap-3">
+                                <a href="#" class="w-10 h-10 rounded-full bg-white text-indigo-600 hover:bg-indigo-500 hover:text-white flex items-center justify-center transition-colors">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-white text-slate-900 hover:bg-slate-700 hover:text-white flex items-center justify-center transition-colors">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-1 group-hover:text-purple-400 transition-colors">Gautam Kumar</h3>
+                        <p class="text-purple-300 font-medium text-sm mb-4 uppercase tracking-wider">Co-Founder & COO</p>
+                        <p class="text-slate-400 text-sm leading-relaxed border-t border-white/5 pt-4">
+                            Serial entrepreneur who scaled two EdTech startups in emerging markets before joining EduPath to lead operations.
+                        </p>
+                    </div>
+
+                    <!-- Team Member 3 -->
+                    <div class="group glass-card rounded-2xl p-8 text-center hover:bg-slate-800/50 transition-all duration-300 reveal delay-300 border-t border-pink-500/20">
+                        <div class="team-image-container w-40 h-40 mx-auto mb-6 shadow-xl shadow-pink-500/20 relative">
+                            <img src="https://media.licdn.com/dms/image/v2/D4E03AQGND8_e4O4rnA/profile-displayphoto-shrink_400_400/B4EZZx03BVHEAg-/0/1745666406312?e=1767830400&v=beta&t=rYbtOIjK0cy84O2Uk0LpqXMvCOoVkc0jXkOYMlvwX98" alt="Ayush Patel" class="w-full h-full object-cover">
+                            
+                            <!-- Social Overlay -->
+                            <div class="team-social-overlay absolute inset-0 flex items-center justify-center gap-3">
+                                <a href="https://www.linkedin.com/in/ayush-patel-2744802b3/" target="_blank" class="w-10 h-10 rounded-full bg-white text-indigo-600 hover:bg-indigo-500 hover:text-white flex items-center justify-center transition-colors">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                                <a href="#" class="w-10 h-10 rounded-full bg-white text-slate-900 hover:bg-slate-700 hover:text-white flex items-center justify-center transition-colors">
+                                    <i class="fab fa-github"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-1 group-hover:text-pink-400 transition-colors">Ayush Patel</h3>
+                        <p class="text-pink-300 font-medium text-sm mb-4 uppercase tracking-wider">Chief Technology Officer</p>
+                        <p class="text-slate-400 text-sm leading-relaxed border-t border-white/5 pt-4">
+                            AI specialist with B.Tech from Rungta University. Architect of the neural networks that power our recommendation engine.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="border-t border-white/10 py-6 reveal mt-auto">
+                <div class="flex flex-col md:flex-row items-center justify-center gap-6">
+                     <a href="/" class="flex items-center group">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center mr-2 shadow-lg shadow-indigo-500/20 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-graduation-cap text-white text-sm"></i>
+                        </div>
+                        <span class="font-heading font-bold text-xl tracking-tight text-white group-hover:text-indigo-200 transition-colors">EduPath<span class="text-indigo-400">AI</span></span>
+                    </a>
+                    <p class="text-slate-500 text-sm">&copy; 2024 EduPath AI Inc.</p>
+                </div>
+            </footer>
+        </div>
+    </main>
+
+
+
+    <script>
+        // Mobile Menu Toggle
+        const menu = document.getElementById('mobile-menu');
+        function toggleMobileMenu() {
+            menu.classList.toggle('hidden');
+            menu.classList.toggle('flex');
+        }
+        
+        // Scroll Reveal
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Neural Canvas Animation
+        const canvas = document.getElementById('neural-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        const particleCount = 60;
+        const connectionDistance = 150;
+        const mouseDistance = 200;
+
+        let mouse = { x: null, y: null };
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+        
+        window.addEventListener('mouseout', () => {
+             mouse.x = undefined;
+             mouse.y = undefined;
+        });
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+                this.color = `rgba(${100 + Math.random() * 100}, ${100 + Math.random() * 100}, 255, ${Math.random() * 0.5 + 0.2})`;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+
+                if (mouse.x != null) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < mouseDistance) {
+                        const forceDirectionX = dx / distance;
+                        const forceDirectionY = dy / distance;
+                        const force = (mouseDistance - distance) / mouseDistance;
+                        const directionX = forceDirectionX * force * 0.6;
+                        const directionY = forceDirectionY * force * 0.6;
+                        this.vx -= directionX;
+                        this.vy -= directionY;
+                    }
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                for (let j = i; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let distance = Math.sqrt(dx*dx + dy*dy);
+                    if (distance < connectionDistance) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(139, 92, 246, ${1 - distance/connectionDistance})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        window.addEventListener('resize', () => { resize(); initParticles(); });
+        resize(); initParticles(); animateParticles();
+
+        // === CHATBOT FUNCTIONALITY ===
+        const chatToggle = document.getElementById('chat-toggle');
+        const chatWindow = document.getElementById('chat-window');
+        const chatClose = document.getElementById('chat-close');
+        const chatInput = document.getElementById('chat-input');
+        const chatSend = document.getElementById('chat-send');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatIcon = document.getElementById('chat-icon');
+
+        // Toggle chat window
+        chatToggle.addEventListener('click', () => {
+            chatWindow.classList.toggle('hidden');
+            chatIcon.className = chatWindow.classList.contains('hidden') ? 'fas fa-comments text-white text-xl group-hover:scale-110 transition-transform' : 'fas fa-times text-white text-xl group-hover:scale-110 transition-transform';
+        });
+
+        // Close chat window
+        chatClose.addEventListener('click', () => {
+            chatWindow.classList.add('hidden');
+            chatIcon.className = 'fas fa-comments text-white text-xl group-hover:scale-110 transition-transform';
+        });
+
+        // Send message function
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            chatInput.value = '';
+
+            // Disable send button
+            chatSend.disabled = true;
+            chatSend.innerHTML = '<i class="fas fa-spinner fa-spin text-white text-sm"></i>';
+
+            try {
+                // Send to backend
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+
+                // Add bot response
+                setTimeout(() => {
+                    addMessage(data.response, 'bot');
+                }, 500);
+
+            } catch (error) {
+                console.error('Chat error:', error);
+                setTimeout(() => {
+                    addMessage('Sorry, I\'m having trouble connecting right now. Please try again later.', 'bot');
+                }, 500);
+            }
+
+            // Re-enable send button
+            chatSend.disabled = false;
+            chatSend.innerHTML = '<i class="fas fa-paper-plane text-white text-sm"></i>';
+        }
+
+        // Add message to chat
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex items-start gap-3 ${sender === 'user' ? 'justify-end' : ''}`;
+
+            if (sender === 'bot') {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-robot text-white text-xs"></i>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-2xl rounded-tl-md p-3 max-w-[70%]">
+                        <p class="text-slate-300 text-sm">${text}</p>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl rounded-tr-md p-3 max-w-[70%]">
+                        <p class="text-white text-sm">${text}</p>
+                    </div>
+                    <div class="w-8 h-8 bg-slate-600 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-user text-white text-xs"></i>
+                    </div>
+                `;
+            }
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Send message on button click
+        chatSend.addEventListener('click', sendMessage);
+
+        // Send message on Enter key
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+    </script>
+</body>
+</html>

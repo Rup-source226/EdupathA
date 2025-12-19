@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPath AI - Home</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        heading: ['"Outfit"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#6366f1', // Indigo 500
+                        secondary: '#8b5cf6', // Violet 500
+                        accent: '#ec4899', // Pink 500
+                        dark: '#0f172a',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shimmer': 'shimmer 2.5s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        shimmer: {
+                            '100%': { transform: 'translateX(100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- 
+    =======================================================================
+    CSS SECTION 
+    (For local dev: Cut this <style> block content into 'styles.css')
+    =======================================================================
+    -->
+    <style>
+        /* Base & Reset */
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .glass:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5);
+        }
+        
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-nav {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Mobile Menu */
+        .mobile-menu {
+            transform: translateY(-100%);
+            transition: transform 0.3s ease-in-out;
+            pointer-events: none;
+            opacity: 0;
+        }
+        
+        .mobile-menu.open {
+            transform: translateY(0);
+            pointer-events: auto;
+            opacity: 1;
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Scroll Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Typing Effect Cursor */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s step-start infinite;
+            color: #ec4899;
+        }
+        
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Button Shimmer Effect */
+        .btn-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: translateX(-100%);
+        }
+        
+        .btn-shimmer:hover::after {
+            animation: shimmer 1.5s infinite;
+        }
+
+        /* Form Steps Transition */
+        .form-step {
+            display: none;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: all 0.4s ease;
+        }
+        .form-step.active {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        /* Page Sections */
+        .page-section {
+            display: none;
+            opacity: 0;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loading Spinner */
+        .loader {
+            border-top-color: #8b5cf6;
+            -webkit-animation: spinner 1.5s linear infinite;
+            animation: spinner 1.5s linear infinite;
+        }
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+    </style>
+    <!-- END OF CSS SECTION -->
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Canvas Background -->
+    <canvas id="neural-canvas" class="fixed inset-0 z-[-1] pointer-events-none"></canvas>
+    
+    <!-- Background Gradient Overlay for depth -->
+    <div class="fixed inset-0 z-[-1] bg-gradient-to-b from-transparent via-slate-900/50 to-slate-900/90 pointer-events-none"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer group">
+                    <a href="/">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center mr-3 shadow-lg shadow-indigo-500/20 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-graduation-cap text-white text-lg"></i>
+                    </div>
+                    <span class="font-heading font-bold text-2xl tracking-tight text-white group-hover:text-indigo-200 transition-colors">EduPath<span class="text-indigo-400">AI</span></span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="/" class="text-sm font-medium text-slate-300 hover:text-white hover:scale-105 transition-all nav-link active" data-target="home">Home</a>
+                    <a href="/how-it-works" class="text-sm font-medium text-slate-300 hover:text-white hover:scale-105 transition-all nav-link" data-target="how-it-works">How It Works</a>
+                    <a href="/about" class="text-sm font-medium text-slate-300 hover:text-white hover:scale-105 transition-all nav-link" data-target="about">About</a>
+                    </a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()" class="text-slate-300 hover:text-white focus:outline-none p-2">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="mobile-menu absolute top-20 left-0 w-full glass-nav border-t border-white/10 md:hidden flex flex-col items-center py-6 space-y-4">
+            <a href="/" onclick="toggleMobileMenu()" class="text-lg font-medium text-slate-300 hover:text-white">Home</a>
+            <a href="/how-it-works" onclick="toggleMobileMenu()" class="text-lg font-medium text-slate-300 hover:text-white">How It Works</a>
+            <a href="/about" onclick="toggleMobileMenu()" class="text-lg font-medium text-slate-300 hover:text-white">About</a>
+            <a href="/signin" class="px-8 py-3 rounded-full bg-indigo-600 text-white font-semibold inline-block text-center">Sign In</a>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="pt-20 min-h-screen relative">
+        
+        <!-- === HOME SECTION === -->
+        <div id="home" class="page-section active">
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20">
+                <div class="grid lg:grid-cols-2 gap-12 items-center min-h-[85vh]">
+                    
+                    <!-- Left Content -->
+                    <div class="space-y-8 reveal active">
+                        <div class="inline-flex items-center px-4 py-2 rounded-full glass border border-indigo-500/30 text-indigo-300 text-sm font-medium mb-4 animate-float">
+                            <span class="flex h-2 w-2 rounded-full bg-indigo-400 mr-2 animate-pulse"></span>
+                            AI-Powered College Matching v2.0
+                        </div>
+                        
+                        <h1 class="font-heading text-5xl md:text-7xl font-bold leading-tight text-white">
+                            Find Your Perfect <br>
+                            <span class="text-gradient typing-cursor" id="typing-text">College</span>
+                        </h1>
+                        
+                        <p class="text-lg text-slate-400 max-w-xl leading-relaxed">
+                            Stop guessing. Let our advanced neural network analyze 10,000+ data points to calculate your admission probability with 98% accuracy.
+                        </p>
+                        
+                        <div class="flex flex-wrap gap-4 pt-4">
+                            <button onclick="scrollToForm()" class="btn-shimmer px-8 py-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-lg shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:scale-105 transition-all duration-300 flex items-center gap-2">
+                                Start Free Analysis <i class="fas fa-arrow-right text-sm ml-1"></i>
+                            </button>
+                            <!-- UPDATED: View Demo button is now an anchor link that triggers modal -->
+                            <a href="https://www.youtube.com/watch?v=ScMzIvxBSi4" target="_blank" onclick="event.preventDefault(); openVideoModal()" class="px-8 py-4 rounded-xl glass text-white font-semibold hover:bg-white/10 transition-all border border-white/10 flex items-center gap-2 group cursor-pointer">
+                                <i class="fas fa-play-circle text-xl group-hover:text-indigo-400 transition-colors"></i> View Demo
+                            </a>
+                        </div>
+
+                        <div class="flex items-center gap-8 pt-8 border-t border-white/5">
+                            <div class="text-center md:text-left">
+                                <h3 class="text-3xl font-bold text-white font-heading">98%</h3>
+                                <p class="text-sm text-slate-500">Match Accuracy</p>
+                            </div>
+                            <div class="text-center md:text-left">
+                                <h3 class="text-3xl font-bold text-white font-heading">50k+</h3>
+                                <p class="text-sm text-slate-500">Students Helped</p>
+                            </div>
+                            <div class="text-center md:text-left">
+                                <h3 class="text-3xl font-bold text-white font-heading">24/7</h3>
+                                <p class="text-sm text-slate-500">AI Support</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Content (Form Card) -->
+                    <div class="relative lg:h-auto z-10 reveal active delay-200">
+                        <div class="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl blur opacity-30 animate-pulse-slow"></div>
+                        <div class="glass-card rounded-2xl p-8 relative" id="recommendation-form-card">
+                            <div class="mb-8 text-center">
+                                <div class="w-16 h-16 mx-auto bg-gradient-to-tr from-indigo-500 to-pink-500 rounded-full flex items-center justify-center mb-4 shadow-lg shadow-indigo-500/40">
+                                    <i class="fas fa-search text-2xl text-white"></i>
+                                </div>
+                                <h2 class="text-2xl font-bold text-white font-heading">College Finder</h2>
+                                <p class="text-slate-400 text-sm mt-1">Complete the steps to get matched</p>
+                            </div>
+
+                            <!-- Progress Bar -->
+                            <div class="w-full bg-slate-700/50 h-1.5 rounded-full mb-8 overflow-hidden">
+                                <div id="progress-bar" class="bg-gradient-to-r from-indigo-500 to-pink-500 h-full rounded-full transition-all duration-500" style="width: 20%"></div>
+                            </div>
+
+                            <form id="college-form" action="/recommend" method="POST">
+                                <!-- Step 1: Location -->
+                                <div class="form-step active" data-step="1">
+                                    <label class="block text-slate-300 text-sm font-bold mb-2">Preferred Location</label>
+                                    <div class="relative group">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-map-marker-alt text-indigo-400 group-focus-within:text-pink-400 transition-colors"></i>
+                                        </div>
+                                        <input type="text" id="location" name="location" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800/50 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all" placeholder="e.g. Bangalore, Delhi, Mumbai" required>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-2">Enter city or state names</p>
+                                </div>
+
+                                <!-- Step 2: Major -->
+                                <div class="form-step" data-step="2">
+                                    <label class="block text-slate-300 text-sm font-bold mb-2">Desired Major</label>
+                                    <div class="relative group">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-book-open text-indigo-400 group-focus-within:text-pink-400 transition-colors"></i>
+                                        </div>
+                                        <input type="text" id="major" name="major" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800/50 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all" placeholder="e.g. Computer Science, MBA" required>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-2">What do you want to study?</p>
+                                </div>
+
+                                <!-- Step 3: Budget -->
+                                <div class="form-step" data-step="3">
+                                    <label class="block text-slate-300 text-sm font-bold mb-2">Annual Budget (₹)</label>
+                                    <div class="relative group">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-rupee-sign text-indigo-400 group-focus-within:text-pink-400 transition-colors"></i>
+                                        </div>
+                                        <input type="number" id="budget" name="budget" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800/50 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all" placeholder="e.g. 200000" required>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-2">Max fees per year</p>
+                                </div>
+
+                                <!-- Step 4: Grades -->
+                                <div class="form-step" data-step="4">
+                                    <label class="block text-slate-300 text-sm font-bold mb-2">Exam Percentile / Grade</label>
+                                    <div class="relative group">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fas fa-chart-line text-indigo-400 group-focus-within:text-pink-400 transition-colors"></i>
+                                        </div>
+                                        <input type="number" id="grades" name="grades" step="0.1" max="100" class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800/50 border border-slate-600 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all" placeholder="e.g. 85.5" required>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-2">JEE/12th Grade Percentile</p>
+                                </div>
+
+                                <!-- Navigation Buttons -->
+                                <div class="flex gap-4 mt-8">
+                                    <button type="button" id="prev-btn" class="hidden w-1/3 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold transition-all hover:shadow-lg">Back</button>
+                                    <button type="button" id="next-btn" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold shadow-lg shadow-indigo-500/25 transition-all hover:scale-[1.02] active:scale-95">Next Step</button>
+                                    <button type="submit" id="submit-btn" class="hidden w-full btn-shimmer py-3 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-bold shadow-lg shadow-pink-500/25 transition-all flex justify-center items-center gap-2 hover:scale-[1.02]">
+                                        <span>Find Colleges</span> <i class="fas fa-sparkles"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Features Grid -->
+                <div class="grid md:grid-cols-3 gap-6 mt-20">
+                    <div class="glass p-8 rounded-2xl cursor-default border-t border-indigo-500/20 reveal delay-100">
+                        <div class="w-14 h-14 bg-indigo-500/20 rounded-2xl flex items-center justify-center text-indigo-400 mb-6 shadow-inner border border-indigo-500/10">
+                            <i class="fas fa-brain text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Smart Analysis</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">Our AI processes thousands of data points to match you with colleges that fit your unique profile.</p>
+                    </div>
+                    <div class="glass p-8 rounded-2xl cursor-default border-t border-purple-500/20 reveal delay-200">
+                        <div class="w-14 h-14 bg-purple-500/20 rounded-2xl flex items-center justify-center text-purple-400 mb-6 shadow-inner border border-purple-500/10">
+                            <i class="fas fa-bolt text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Instant Results</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">Get personalized recommendations in seconds. No more waiting or endless searching.</p>
+                    </div>
+                    <div class="glass p-8 rounded-2xl cursor-default border-t border-pink-500/20 reveal delay-300">
+                        <div class="w-14 h-14 bg-pink-500/20 rounded-2xl flex items-center justify-center text-pink-400 mb-6 shadow-inner border border-pink-500/10">
+                            <i class="fas fa-shield-alt text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Unbiased Data</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">We provide objective information based on official records, placement reports, and reviews.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+
+
+    <!-- Video Modal (New) -->
+    <div id="video-modal" class="fixed inset-0 z-[60] bg-slate-900/90 backdrop-blur-md hidden flex items-center justify-center p-4 transition-all duration-300 opacity-0">
+        <div class="relative w-full max-w-4xl bg-black rounded-2xl overflow-hidden shadow-2xl border border-white/10 transform scale-95 transition-all duration-300" id="video-modal-content">
+            <!-- Close Button -->
+            <button onclick="closeVideoModal()" class="absolute top-4 right-4 z-10 text-white/70 hover:text-white bg-black/50 hover:bg-black/70 rounded-full w-10 h-10 flex items-center justify-center transition-all">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            <!-- 16:9 Aspect Ratio Container -->
+            <div class="relative w-full pb-[56.25%] h-0 bg-slate-800">
+                <iframe id="youtube-player" class="absolute top-0 left-0 w-full h-full" src="" title="Demo Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 z-[100] bg-[#0f172a]/95 backdrop-blur-xl flex flex-col items-center justify-center hidden">
+        <div class="loader ease-linear rounded-full border-4 border-t-4 border-slate-700 h-16 w-16 mb-4"></div>
+        <h2 class="text-white text-xl font-bold animate-pulse">Analyzing 12,405 Colleges...</h2>
+        <p class="text-slate-400 text-sm mt-2">Matching your profile with best institutions</p>
+    </div>
+
+
+
+    <!-- JavaScript Logic -->
+    <script>
+        /* =======================================================================
+        JAVASCRIPT SECTION
+        (For local dev: Cut everything between scripts into 'script.js')
+        =======================================================================
+        */
+
+        // === CANVAS PARTICLE BACKGROUND ===
+        const canvas = document.getElementById('neural-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+        const particleCount = 60;
+        const connectionDistance = 150;
+        const mouseDistance = 200;
+
+        let mouse = { x: null, y: null };
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+                this.color = `rgba(${100 + Math.random() * 100}, ${100 + Math.random() * 100}, 255, ${Math.random() * 0.5 + 0.2})`;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Bounce off edges
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+
+                // Mouse interaction
+                if (mouse.x != null) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < mouseDistance) {
+                        const forceDirectionX = dx / distance;
+                        const forceDirectionY = dy / distance;
+                        const force = (mouseDistance - distance) / mouseDistance;
+                        const directionX = forceDirectionX * force * 0.6;
+                        const directionY = forceDirectionY * force * 0.6;
+                        this.vx -= directionX;
+                        this.vy -= directionY;
+                    }
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, width, height);
+            
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // Draw connections
+                for (let j = i; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let distance = Math.sqrt(dx*dx + dy*dy);
+
+                    if (distance < connectionDistance) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(139, 92, 246, ${1 - distance/connectionDistance})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', () => {
+            resize();
+            initParticles();
+        });
+
+        resize();
+        initParticles();
+        animateParticles();
+
+
+        // === SCROLL REVEAL ===
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+
+        // === TYPING EFFECT ===
+        const words = ["College", "Future", "Career", "Dream"];
+        let wordIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typeSpeed = 100;
+        const deleteSpeed = 50;
+        const waitTime = 2000;
+        const typingText = document.getElementById('typing-text');
+
+        function type() {
+            const currentWord = words[wordIndex];
+            
+            if (isDeleting) {
+                typingText.textContent = currentWord.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typingText.textContent = currentWord.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let typeSpeedCurrent = isDeleting ? deleteSpeed : typeSpeed;
+
+            if (!isDeleting && charIndex === currentWord.length) {
+                typeSpeedCurrent = waitTime;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                wordIndex = (wordIndex + 1) % words.length;
+            }
+
+            setTimeout(type, typeSpeedCurrent);
+        }
+
+        document.addEventListener('DOMContentLoaded', type);
+
+
+
+
+        function scrollToForm() {
+            const formCard = document.getElementById('recommendation-form-card');
+            formCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('open');
+        }
+
+        // === Form Logic (Existing) ===
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                if(validateStep(currentStep)) {
+                    updateStep(currentStep + 1);
+                }
+            }
+        });
+
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            if (currentStep > 1) {
+                updateStep(currentStep - 1);
+            }
+        });
+
+        function updateStep(step) {
+            document.querySelector(`.form-step[data-step="${currentStep}"]`).classList.remove('active');
+            currentStep = step;
+            document.querySelector(`.form-step[data-step="${currentStep}"]`).classList.add('active');
+
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const submitBtn = document.getElementById('submit-btn');
+
+            if (currentStep === 1) {
+                prevBtn.classList.add('hidden');
+                prevBtn.classList.remove('w-1/3');
+                nextBtn.classList.add('w-full');
+                nextBtn.classList.remove('w-2/3');
+            } else {
+                prevBtn.classList.remove('hidden');
+                prevBtn.classList.add('w-1/3');
+                nextBtn.classList.remove('w-full');
+                nextBtn.classList.add('w-2/3');
+            }
+
+            if (currentStep === totalSteps) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        function validateStep(step) {
+            const inputs = document.querySelector(`.form-step[data-step="${step}"]`).querySelectorAll('input');
+            let valid = true;
+            inputs.forEach(input => {
+                if (!input.value) {
+                    valid = false;
+                    input.classList.add('border-pink-500', 'ring-1', 'ring-pink-500');
+                    setTimeout(() => input.classList.remove('border-pink-500', 'ring-1', 'ring-pink-500'), 2000);
+                }
+            });
+            return valid;
+        }
+
+
+
+
+
+        // === VIDEO MODAL LOGIC (NEW) ===
+        const videoModal = document.getElementById('video-modal');
+        const videoModalContent = document.getElementById('video-modal-content');
+        const youtubePlayer = document.getElementById('youtube-player');
+        
+        // Replace this ID with your own YouTube Video ID
+        const demoVideoId = 'ScMzIvxBSi4'; // Example: Python in 100 seconds (Educational placeholder)
+
+        function openVideoModal() {
+            if(!videoModal) return;
+            videoModal.classList.remove('hidden');
+            // Small timeout allows the transition to work after removing display:none
+            setTimeout(() => {
+                videoModal.classList.remove('opacity-0');
+                videoModalContent.classList.remove('scale-95');
+                videoModalContent.classList.add('scale-100');
+            }, 10);
+            
+            // Auto-play video
+            youtubePlayer.src = `https://www.youtube.com/embed/${demoVideoId}?autoplay=1`;
+        }
+
+        function closeVideoModal() {
+            if(!videoModal) return;
+            videoModal.classList.add('opacity-0');
+            videoModalContent.classList.remove('scale-100');
+            videoModalContent.classList.add('scale-95');
+            
+            setTimeout(() => {
+                videoModal.classList.add('hidden');
+                youtubePlayer.src = ''; // Stop video playback
+            }, 300);
+        }
+
+        // Close on click outside
+        videoModal.addEventListener('click', (e) => {
+            if (e.target === videoModal) {
+                closeVideoModal();
+            }
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !videoModal.classList.contains('hidden')) {
+                closeVideoModal();
+            }
+        });
+
+
+
+        /* END OF JAVASCRIPT SECTION */
+    </script>
+</body>
+</html>
